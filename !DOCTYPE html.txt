@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Bot Admin Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'primary-dark': '#4B4BC8'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .recording { animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen">
+
+<!-- Login Screen -->
+<div id="loginScreen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 to-purple-100 dark:from-primary/20 dark:to-purple-900/20">
+    <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-2xl w-full max-w-md">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Admin Panel</h1>
+            <p class="text-gray-600 dark:text-gray-400">Chat Bot Management System</p>
+        </div>
+        
+        <form id="loginForm" class="space-y-6">
+            <div>
+                <label class="block text-sm font-medium mb-2">Username</label>
+                <input type="text" id="username" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700" placeholder="Enter username" required>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium mb-2">Password</label>
+                <input type="password" id="password" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700" placeholder="Enter password" required>
+            </div>
+            
+            <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-white font-semibold py-3 px-4 rounded-lg transition duration-200">
+                Sign In
+            </button>
+        </form>
+        
+        <div class="mt-4 text-xs text-gray-500 text-center">
+            Demo credentials: admin / password
+        </div>
+    </div>
+</div>
+
+<!-- Main App -->
+<div id="mainApp" class="hidden min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 lg:px-6 py-3">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <h1 class="text-xl font-bold text-primary">Bot Admin Panel</h1>
+                <div class="hidden md:flex space-x-4">
+                    <button onclick="showDashboard()" class="nav-btn px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700">Dashboard</button>
+                    <div class="relative">
+                        <button onclick="toggleBotsMenu()" class="nav-btn px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center">
+                            Bots <span class="ml-1">▼</span>
+                        </button>
+                        <div id="botsMenu" class="hidden absolute top-full left-0 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg z-50 min-w-48">
+                            <button onclick="showBot(0)" class="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700">Social Media Helper</button>
+                            <button onclick="showBot(1)" class="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700">Deck/Proposal Creator</button>
+                            <button onclick="showBot(2)" class="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700">Brand Story Bot</button>
+                            <button onclick="showBot(3)" class="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700">Contract Creator</button>
+                            <button onclick="showBot(4)" class="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700">Prospecting & Outreach</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <span class="text-sm text-gray-600 dark:text-gray-400">Welcome, Admin</span>
+                <button onclick="logout()" class="text-sm text-red-600 hover:text-red-700">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="p-6 fade-in">
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold mb-2">Dashboard Overview</h2>
+            <p class="text-gray-600 dark:text-gray-400">Monitor your chat bot performance and usage</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Total Conversations</p>
+                        <p class="text-2xl font-bold text-primary">12,847</p>
+                    </div>
+                    <div class="text-primary text-2xl">💬</div>
+                </div>
+                <p class="text-sm text-green-600 mt-2">+12% from last month</p>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Monthly Costs</p>
+                        <p class="text-2xl font-bold text-orange-500">$1,234</p>
+                    </div>
+                    <div class="text-orange-500 text-2xl">💰</div>
+                </div>
+                <p class="text-sm text-red-600 mt-2">+8% from last month</p>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Positive Feedback</p>
+                        <p class="text-2xl font-bold text-green-500">94.2%</p>
+                    </div>
+                    <div class="text-green-500 text-2xl">👍</div>
+                </div>
+                <p class="text-sm text-green-600 mt-2">+2.1% from last month</p>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Active Users</p>
+                        <p class="text-2xl font-bold text-blue-500">3,456</p>
+                    </div>
+                    <div class="text-blue-500 text-2xl">👥</div>
+                </div>
+                <p class="text-sm text-green-600 mt-2">+18% from last month</p>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                <h3 class="text-lg font-semibold mb-4">Usage by Bot</h3>
+                <div class="h-64 relative">
+                    <canvas id="usageChart"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                <h3 class="text-lg font-semibold mb-4">Monthly Costs Breakdown</h3>
+                <div class="h-64 relative">
+                    <canvas id="costsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bot Performance Table -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+            <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                <h3 class="text-lg font-semibold">Bot Performance Summary</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50 dark:bg-gray-700">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Bot Name</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Conversations</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Avg Rating</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Monthly Cost</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">Social Media Helper</td>
+                            <td class="px-6 py-4 whitespace-nowrap">3,847</td>
+                            <td class="px-6 py-4 whitespace-nowrap">4.8/5</td>
+                            <td class="px-6 py-4 whitespace-nowrap">$456</td>
+                            <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">Active</span></td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">Deck/Proposal Creator</td>
+                            <td class="px-6 py-4 whitespace-nowrap">2,134</td>
+                            <td class="px-6 py-4 whitespace-nowrap">4.6/5</td>
+                            <td class="px-6 py-4 whitespace-nowrap">$298</td>
+                            <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">Active</span></td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">Brand Story Bot</td>
+                            <td class="px-6 py-4 whitespace-nowrap">1,923</td>
+                            <td class="px-6 py-4 whitespace-nowrap">4.7/5</td>
+                            <td class="px-6 py-4 whitespace-nowrap">$189</td>
+                            <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">Active</span></td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">Contract Creator</td>
+                            <td class="px-6 py-4 whitespace-nowrap">1,567</td>
+                            <td class="px-6 py-4 whitespace-nowrap">4.5/5</td>
+                            <td class="px-6 py-4 whitespace-nowrap">$156</td>
+                            <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">Active</span></td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">Prospecting & Outreach</td>
+                            <td class="px-6 py-4 whitespace-nowrap">3,376</td>
+                            <td class="px-6 py-4 whitespace-nowrap">4.9/5</td>
+                            <td class="px-6 py-4 whitespace-nowrap">$135</td>
+                            <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">Active</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bot Management Views -->
+    <div id="botManagement" class="hidden p-6 fade-in">
+        <div class="mb-6">
+            <button onclick="showDashboard()" class="text-primary hover:text-primary-dark text-sm">← Back to Dashboard</button>
+            <h2 id="botTitle" class="text-2xl font-bold mt-2 mb-2"></h2>
+            <p id="botDescription" class="text-gray-600 dark:text-gray-400"></p>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="border-b border-gray-200 dark:border-gray-700 mb-6">
+            <nav class="flex space-x-8 overflow-x-auto">
+                <button onclick="showTab('knowledge')" class="tab-btn py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap">Knowledge Base</button>
+                <button onclick="showTab('instructions')" class="tab-btn py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap">Internal Instructions</button>
+                <button onclick="showTab('prompts')" class="tab-btn py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap">User Prompts</button>
+                <button onclick="showTab('api')" class="tab-btn py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap">API Configuration</button>
+                <button onclick="showTab('deployment')" class="tab-btn py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap">Deployment</button>
+                <button onclick="showTab('testing')" class="tab-btn py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap">Test Bot</button>
+                <button onclick="showTab('settings')" class="tab-btn py-2 px-1 border-b-2 font-medium text-sm whitespace-nowrap">Settings</button>
+            </nav>
+        </div>
+
+        <!-- Knowledge Base Tab -->
+        <div id="knowledgeTab" class="tab-content">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Document Upload</h3>
+                    <div class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6 text-center">
+                        <input type="file" id="docUpload" multiple accept=".pdf,.doc,.docx,.txt" class="hidden">
+                        <div onclick="document.getElementById('docUpload').click()" class="cursor-pointer">
+                            <div class="text-4xl mb-2">📄</div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Click to upload documents</p>
+                            <p class="text-xs text-gray-500 mt-1">PDF, DOC, DOCX, TXT (up to 3GB)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Media Upload</h3>
+                    <div class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6 text-center">
+                        <input type="file" id="mediaUpload" multiple accept="image/*,video/*,audio/*" class="hidden">
+                        <div onclick="document.getElementById('mediaUpload').click()" class="cursor-pointer">
+                            <div class="text-4xl mb-2">🎬</div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Click to upload media</p>
+                            <p class="text-xs text-gray-500 mt-1">Images, Videos, Audio (up to 3GB)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                <h3 class="text-lg font-semibold mb-4">Knowledge Base Content</h3>
+                <textarea id="knowledgeContent" rows="10" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700 resize-none" placeholder="Enter knowledge base content..."></textarea>
+                <button onclick="saveKnowledge()" class="mt-3 bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg">Save Knowledge Base</button>
+            </div>
+        </div>
+
+        <!-- Internal Instructions Tab -->
+        <div id="instructionsTab" class="tab-content hidden">
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                <h3 class="text-lg font-semibold mb-4">System Instructions</h3>
+                <textarea id="systemInstructions" rows="12" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700 resize-none" placeholder="Enter system instructions for the bot..."></textarea>
+                
+                <div class="mt-6">
+                    <h4 class="font-medium mb-2">API Configuration</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">API Model</label>
+                            <select id="apiModel" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary bg-white dark:bg-gray-700">
+                                <option value="gpt-4">GPT-4</option>
+                                <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                                <option value="z-ai">Z AI Model</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Temperature</label>
+                            <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.7" class="w-full">
+                            <span id="tempValue" class="text-sm text-gray-600">0.7</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <button onclick="saveInstructions()" class="mt-4 bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg">Save Instructions</button>
+            </div>
+        </div>
+
+        <!-- User Prompts Tab -->
+        <div id="promptsTab" class="tab-content hidden">
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold">Pre-defined User Prompts</h3>
+                    <button onclick="addPrompt()" class="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg">+ Add Prompt</button>
+                </div>
+                
+                <div id="promptsList" class="space-y-4">
+                    <!-- Prompts will be dynamically added here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- API Configuration Tab -->
+        <div id="apiTab" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">API Keys Management</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">OpenAI API Key</label>
+                            <div class="relative">
+                                <input type="password" id="openaiApiKey" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 pr-12" placeholder="sk-..." value="sk-*********************">
+                                <button onclick="toggleApiKeyVisibility('openaiApiKey')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700">
+                                    👁️
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Z AI API Key</label>
+                            <div class="relative">
+                                <input type="password" id="zaiApiKey" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 pr-12" placeholder="za-..." value="za-*********************">
+                                <button onclick="toggleApiKeyVisibility('zaiApiKey')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700">
+                                    👁️
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Webhook URL</label>
+                            <input type="url" id="webhookUrl" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700" placeholder="https://your-domain.com/webhook" value="https://api.yourapp.com/webhook">
+                        </div>
+                    </div>
+                    
+                    <button onclick="testApiConnection()" class="mt-4 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg mr-3">Test Connection</button>
+                    <button onclick="saveApiKeys()" class="mt-4 bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg">Save API Keys</button>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Usage Limits & Monitoring</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Daily Request Limit</label>
+                            <input type="number" id="dailyLimit" value="1000" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Cost Alert Threshold ($)</label>
+                            <input type="number" id="costThreshold" value="100" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700">
+                        </div>
+                        
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                            <h4 class="font-medium mb-2">Current Usage</h4>
+                            <div class="text-sm space-y-1">
+                                <p>Requests today: <span class="font-mono">456/1000</span></p>
+                                <p>Cost today: <span class="font-mono">$12.45</span></p>
+                                <p>Status: <span class="text-green-600">Healthy</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deployment Tab -->
+        <div id="deploymentTab" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Embed Configuration</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Bot Name (for embedding)</label>
+                            <input type="text" id="embedBotName" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700" value="">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Theme</label>
+                            <select id="embedTheme" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700">
+                                <option value="light">Light</option>
+                                <option value="dark">Dark</option>
+                                <option value="auto">Auto (System)</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Width</label>
+                            <input type="text" id="embedWidth" value="100%" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700" placeholder="400px or 100%">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Height</label>
+                            <input type="text" id="embedHeight" value="600px" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700" placeholder="600px">
+                        </div>
+                        
+                        <div>
+                            <label class="flex items-center">
+                                <input type="checkbox" id="showBranding" class="mr-2 h-4 w-4 text-primary" checked>
+                                <span>Show Branding</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button onclick="generateEmbedCode()" class="mt-4 bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg">Generate Embed Code</button>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Deployment Status</h3>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <span>Bot Status</span>
+                            <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">Active</span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                            <span>API Connection</span>
+                            <span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800">Connected</span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
+                            <span>Last Updated</span>
+                            <span class="text-sm text-gray-600">2 hours ago</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h4 class="font-medium mb-2">Quick Actions</h4>
+                        <div class="space-y-2">
+                            <button onclick="deployBot()" class="w-full bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg">Deploy to Production</button>
+                            <button onclick="pauseBot()" class="w-full bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg">Pause Bot</button>
+                            <button onclick="resetBot()" class="w-full bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg">Reset Configuration</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                <h3 class="text-lg font-semibold mb-4">Embed Code</h3>
+                <div class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg">
+                    <pre id="embedCodeDisplay" class="text-sm text-gray-800 dark:text-gray-200 whitespace-pre-wrap overflow-x-auto"><!-- Embed code will appear here after generation --></pre>
+                </div>
+                <button onclick="copyEmbedCode()" class="mt-3 bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg">Copy to Clipboard</button>
+            </div>
+        </div>
+
+        <!-- Testing Tab -->
+        <div id="testingTab" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2">
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 h-96 flex flex-col">
+                        <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+                            <h3 class="text-lg font-semibold">Bot Testing Chat</h3>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Test your bot responses in real-time</p>
+                        </div>
+                        
+                        <div id="chatMessages" class="flex-1 p-4 overflow-y-auto space-y-4">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-sm">🤖</div>
+                                <div class="bg-gray-100 dark:bg-gray-700 p-3 rounded-lg max-w-xs">
+                                    <p class="text-sm">Hello! I'm ready to help. How can I assist you today?</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="p-4 border-t border-gray-200 dark:border-gray-700">
+                            <div class="flex space-x-2">
+                                <input type="text" id="testMessage" class="flex-1 px-4 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700" placeholder="Type your test message..." onkeypress="handleTestEnter(event)">
+                                <button onclick="sendTestMessage()" class="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg">Send</button>
+                            </div>
+                            
+                            <div class="flex items-center space-x-4 mt-2">
+                                <button onclick="uploadTestFile()" class="text-sm text-gray-600 hover:text-primary">📎 Upload File</button>
+                                <button onclick="recordTestVoice()" class="text-sm text-gray-600 hover:text-primary" id="voiceTestBtn">🎤 Voice</button>
+                                <button onclick="clearTestChat()" class="text-sm text-gray-600 hover:text-red-600">🗑️ Clear</button>
+                            </div>
+                            <input type="file" id="testFileUpload" class="hidden" accept="*/*">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold mb-4">Quick Test Prompts</h3>
+                        <div id="quickTestPrompts" class="space-y-2">
+                            <!-- Quick prompts will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold mb-4">Test Metrics</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-sm">Response Time</span>
+                                <span class="text-sm font-mono" id="responseTime">--</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm">Messages Sent</span>
+                                <span class="text-sm font-mono" id="messageCount">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm">Success Rate</span>
+                                <span class="text-sm font-mono" id="successRate">100%</span>
+                            </div>
+                        </div>
+                        
+                        <button onclick="exportTestData()" class="w-full mt-4 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm">Export Test Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settingsTab" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Bot Configuration</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="flex items-center">
+                                <input type="checkbox" id="enableVoice" class="mr-2 h-4 w-4 text-primary">
+                                <span>Enable Voice Input</span>
+                            </label>
+                        </div>
+                        
+                        <div>
+                            <label class="flex items-center">
+                                <input type="checkbox" id="enableFileUpload" class="mr-2 h-4 w-4 text-primary">
+                                <span>Enable File Upload</span>
+                            </label>
+                        </div>
+                        
+                        <div>
+                            <label class="flex items-center">
+                                <input type="checkbox" id="enableAgent" class="mr-2 h-4 w-4 text-primary">
+                                <span>Enable Agent Mode</span>
+                            </label>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Max File Size (GB)</label>
+                            <input type="number" id="maxFileSize" value="3" min="1" max="10" class="w-full px-4 py-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Voice Recording Test</h3>
+                    
+                    <div class="text-center">
+                        <button id="recordBtn" onclick="toggleRecording()" class="bg-red-500 hover:bg-red-600 text-white p-4 rounded-full mb-4">
+                            🎤
+                        </button>
+                        <p id="recordingStatus" class="text-sm text-gray-600 dark:text-gray-400">Click to start recording</p>
+                        
+                        <audio id="audioPlayback" controls class="hidden w-full mt-4"></audio>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 text-center">
+                <button onclick="saveSettings()" class="bg-primary hover:bg-primary-dark text-white px-6 py-3 rounded-lg">Save All Settings</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Dark mode detection
+if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.classList.add('dark');
+}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+    if (event.matches) {
+        document.documentElement.classList.add('dark');
+    } else {
+        document.documentElement.classList.remove('dark');
+    }
+});
+
+// Global state
+let currentBot = 0;
+let isRecording = false;
+let mediaRecorder = null;
+let recordedChunks = [];
+
+// Bot configurations
+const bots = [
+    {
+        name: "Social Media Helper Bot",
+        description: "Helps create content descriptions and analyze uploaded media for social media posting",
+        api: "ChatGPT",
+        features: ["voice", "fileUpload", "media"],
+        knowledge: "Social media best practices, content creation guidelines, engagement strategies...",
+        instructions: "You are a social media content expert. Help users create engaging descriptions for their posts and analyze uploaded media to suggest optimal content strategies.",
+        prompts: [
+            "Create a caption for my uploaded image",
+            "Analyze this video and suggest hook ideas",
+            "Generate hashtags for my content",
+            "Suggest the best posting times"
+        ]
+    },
+    {
+        name: "Deck/Proposal Creator Bot", 
+        description: "Creates structured pitch decks and proposals using Z AI model with AI Slides",
+        api: "Z AI",
+        features: ["fileUpload"],
+        knowledge: "Pitch deck structures, proposal templates, valuation methods, presentation design...",
+        instructions: "You are a presentation and proposal expert. Help users create compelling pitch decks and proposals that clearly communicate value and drive results.",
+        prompts: [
+            "Create a pitch deck outline",
+            "Help me value my services",
+            "Design a sponsor proposal",
+            "Improve my presentation flow"
+        ]
+    },
+    {
+        name: "Brand Story Bot",
+        description: "Helps write origin and brand stories using 12 story frameworks",
+        api: "ChatGPT",
+        features: [],
+        knowledge: "12 story frameworks, brand storytelling principles, narrative structures, emotional connection strategies...",
+        instructions: "You are a brand storytelling expert. Guide users through the 12 story frameworks to craft compelling origin and brand stories that resonate with their audience.",
+        prompts: [
+            "Help me write my origin story",
+            "Create a brand narrative using the Hero's Journey",
+            "Develop my company's mission story",
+            "Craft an emotional connection story"
+        ]
+    },
+    {
+        name: "Contract Creator/Simplifier Bot",
+        description: "Simplifies contracts and creates new agreements for win-win deals",
+        api: "ChatGPT", 
+        features: ["fileUpload"],
+        knowledge: "Contract law basics, negotiation principles, standard clauses, deal structures...",
+        instructions: "You are a contract specialist. Help users understand complex legal language and create fair, balanced agreements that protect all parties involved.",
+        prompts: [
+            "Simplify this contract for me",
+            "Create a sponsorship agreement",
+            "Review this deal for red flags",
+            "Suggest contract improvements"
+        ]
+    },
+    {
+        name: "Prospecting & Outreach Bot",
+        description: "Identifies prospects and helps with outreach using ChatGPT and Agent Mode",
+        api: "ChatGPT",
+        features: ["agent"],
+        knowledge: "Prospecting strategies, outreach templates, company research methods, relationship building...",
+        instructions: "You are a business development expert. Help users identify ideal prospects and craft compelling outreach messages that build relationships and generate opportunities.",
+        prompts: [
+            "Find prospects in my industry",
+            "Research this company for me",
+            "Write an outreach email",
+            "Create a follow-up sequence"
+        ]
+    }
+];
+
+// Authentication
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    
+    if (username === 'admin' && password === 'password') {
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+        showDashboard();
+        initCharts();
+    } else {
+        showAlert('Invalid credentials. Use admin/password for demo.');
+    }
+});
+
+function logout() {
+    document.getElementById('mainApp').classList.add('hidden');
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+}
+
+// Navigation
+function showDashboard() {
+    document.getElementById('dashboard').classList.remove('hidden');
+    document.getElementById('botManagement').classList.add('hidden');
+    document.getElementById('botsMenu').classList.add('hidden');
+    updateNavigation('dashboard');
+}
+
+function showBot(botIndex) {
+    currentBot = botIndex;
+    const bot = bots[botIndex];
+    
+    document.getElementById('dashboard').classList.add('hidden');
+    document.getElementById('botManagement').classList.remove('hidden');
+    document.getElementById('botsMenu').classList.add('hidden');
+    
+    document.getElementById('botTitle').textContent = bot.name;
+    document.getElementById('botDescription').textContent = bot.description;
+    
+    updateNavigation('bot');
+    showTab('knowledge');
+    loadBotData();
+}
+
+function toggleBotsMenu() {
+    const menu = document.getElementById('botsMenu');
+    menu.classList.toggle('hidden');
+}
+
+function updateNavigation(active) {
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-primary', 'bg-primary/10');
+    });
+    
+    if (active === 'dashboard') {
+        document.querySelector('[onclick="showDashboard()"]').classList.add('text-primary', 'bg-primary/10');
+    }
+}
+
+// Tab Management
+function showTab(tabName) {
+    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('border-primary', 'text-primary');
+        btn.classList.add('border-transparent', 'text-gray-500');
+    });
+    
+    document.getElementById(tabName + 'Tab').classList.remove('hidden');
+    document.querySelector(`[onclick="showTab('${tabName}')"]`).classList.add('border-primary', 'text-primary');
+    document.querySelector(`[onclick="showTab('${tabName}')"]`).classList.remove('border-transparent', 'text-gray-500');
+}
+
+// Load bot data
+function loadBotData() {
+    const bot = bots[currentBot];
+    
+    // Load knowledge base
+    document.getElementById('knowledgeContent').value = bot.knowledge;
+    
+    // Load instructions
+    document.getElementById('systemInstructions').value = bot.instructions;
+    
+    // Load API settings
+    document.getElementById('apiModel').value = bot.api === 'ChatGPT' ? 'gpt-4' : 'z-ai';
+    
+    // Load features
+    document.getElementById('enableVoice').checked = bot.features.includes('voice');
+    document.getElementById('enableFileUpload').checked = bot.features.includes('fileUpload');
+    document.getElementById('enableAgent').checked = bot.features.includes('agent');
+    
+    // Load prompts
+    loadPrompts();
+    
+    // Load embed bot name
+    if (document.getElementById('embedBotName')) {
+        document.getElementById('embedBotName').value = bot.name;
+    }
+    
+    // Load quick test prompts
+    loadQuickTestPrompts();
+    
+    // Clear test chat
+    clearTestChat();
+}
+
+// Prompts management
+function loadPrompts() {
+    const bot = bots[currentBot];
+    const promptsList = document.getElementById('promptsList');
+    promptsList.innerHTML = '';
+    
+    bot.prompts.forEach((prompt, index) => {
+        const promptDiv = document.createElement('div');
+        promptDiv.className = 'flex items-center space-x-4 p-4 border border-gray-200 dark:border-gray-600 rounded-lg';
+        promptDiv.innerHTML = `
+            <input type="text" value="${prompt}" class="flex-1 px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700">
+            <button onclick="removePrompt(${index})" class="text-red-500 hover:text-red-700">🗑️</button>
+        `;
+        promptsList.appendChild(promptDiv);
+    });
+}
+
+function addPrompt() {
+    const bot = bots[currentBot];
+    bot.prompts.push("New prompt");
+    loadPrompts();
+}
+
+function removePrompt(index) {
+    const bot = bots[currentBot];
+    bot.prompts.splice(index, 1);
+    loadPrompts();
+}
+
+// Voice recording
+async function toggleRecording() {
+    if (!isRecording) {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            recordedChunks = [];
+            
+            mediaRecorder.ondataavailable = function(event) {
+                if (event.data.size > 0) {
+                    recordedChunks.push(event.data);
+                }
+            };
+            
+            mediaRecorder.onstop = function() {
+                const blob = new Blob(recordedChunks, { type: 'audio/wav' });
+                const audioURL = URL.createObjectURL(blob);
+                const audioPlayback = document.getElementById('audioPlayback');
+                audioPlayback.src = audioURL;
+                audioPlayback.classList.remove('hidden');
+            };
+            
+            mediaRecorder.start();
+            isRecording = true;
+            
+            document.getElementById('recordBtn').classList.add('recording');
+            document.getElementById('recordingStatus').textContent = 'Recording... Click to stop';
+            
+        } catch (err) {
+            showAlert('Microphone access denied or not available');
+        }
+    } else {
+        mediaRecorder.stop();
+        mediaRecorder.stream.getTracks().forEach(track => track.stop());
+        isRecording = false;
+        
+        document.getElementById('recordBtn').classList.remove('recording');
+        document.getElementById('recordingStatus').textContent = 'Recording complete. Click to record again';
+    }
+}
+
+// File upload handlers
+document.getElementById('docUpload').addEventListener('change', function(e) {
+    const files = Array.from(e.target.files);
+    files.forEach(file => {
+        if (file.size > 3 * 1024 * 1024 * 1024) {
+            showAlert(`File ${file.name} exceeds 3GB limit`);
+            return;
+        }
+        showAlert(`Document uploaded: ${file.name}`);
+    });
+});
+
+document.getElementById('mediaUpload').addEventListener('change', function(e) {
+    const files = Array.from(e.target.files);
+    files.forEach(file => {
+        if (file.size > 3 * 1024 * 1024 * 1024) {
+            showAlert(`File ${file.name} exceeds 3GB limit`);
+            return;
+        }
+        showAlert(`Media uploaded: ${file.name}`);
+    });
+});
+
+// Temperature slider
+document.getElementById('temperature').addEventListener('input', function(e) {
+    document.getElementById('tempValue').textContent = e.target.value;
+});
+
+// Save functions
+function saveKnowledge() {
+    const content = document.getElementById('knowledgeContent').value;
+    bots[currentBot].knowledge = content;
+    showAlert('Knowledge base saved successfully');
+}
+
+function saveInstructions() {
+    const instructions = document.getElementById('systemInstructions').value;
+    const model = document.getElementById('apiModel').value;
+    
+    bots[currentBot].instructions = instructions;
+    bots[currentBot].api = model;
+    showAlert('Instructions saved successfully');
+}
+
+function saveSettings() {
+    const bot = bots[currentBot];
+    bot.features = [];
+    
+    if (document.getElementById('enableVoice').checked) bot.features.push('voice');
+    if (document.getElementById('enableFileUpload').checked) bot.features.push('fileUpload');
+    if (document.getElementById('enableAgent').checked) bot.features.push('agent');
+    
+    showAlert('Settings saved successfully');
+}
+
+// Charts initialization
+function initCharts() {
+    // Usage Chart
+    const usageCtx = document.getElementById('usageChart').getContext('2d');
+    new Chart(usageCtx, {
+        type: 'doughnut',
+        data: {
+            labels: bots.map(bot => bot.name),
+            datasets: [{
+                data: [3847, 2134, 1923, 1567, 3376],
+                backgroundColor: ['#5D5CDE', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        boxWidth: 12
+                    }
+                }
+            },
+            layout: {
+                padding: 10
+            }
+        }
+    });
+    
+    // Costs Chart
+    const costsCtx = document.getElementById('costsChart').getContext('2d');
+    new Chart(costsCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            datasets: [{
+                label: 'Monthly Costs ($)',
+                data: [980, 1120, 1050, 1180, 1090, 1234],
+                backgroundColor: '#5D5CDE',
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0,0,0,0.1)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            },
+            layout: {
+                padding: 10
+            }
+        }
+    });
+}
+
+// API Key Management
+function toggleApiKeyVisibility(inputId) {
+    const input = document.getElementById(inputId);
+    if (input.type === 'password') {
+        input.type = 'text';
+    } else {
+        input.type = 'password';
+    }
+}
+
+function testApiConnection() {
+    showAlert('Testing API connection...');
+    setTimeout(() => {
+        showAlert('API connection successful!');
+    }, 2000);
+}
+
+function saveApiKeys() {
+    showAlert('API keys saved securely');
+}
+
+// Deployment Functions
+function generateEmbedCode() {
+    const bot = bots[currentBot];
+    const botName = document.getElementById('embedBotName').value || bot.name;
+    const theme = document.getElementById('embedTheme').value;
+    const width = document.getElementById('embedWidth').value;
+    const height = document.getElementById('embedHeight').value;
+    const showBranding = document.getElementById('showBranding').checked;
+    
+    const embedCode = `<!-- ${botName} Chat Bot Embed -->
+<div id="chatbot-container">
+    <iframe 
+        src="https://your-app-domain.com/embed/bot/${currentBot}?theme=${theme}&branding=${showBranding}"
+        width="${width}"
+        height="${height}"
+        frameborder="0"
+        allow="microphone; camera; clipboard-write"
+        sandbox="allow-scripts allow-same-origin allow-forms"
+        title="${botName}">
+    </iframe>
+</div>`;
+
+    document.getElementById('embedCodeDisplay').textContent = embedCode;
+    document.getElementById('embedBotName').value = botName;
+}
+
+function copyEmbedCode() {
+    const embedCode = document.getElementById('embedCodeDisplay').textContent;
+    navigator.clipboard.writeText(embedCode).then(() => {
+        showAlert('Embed code copied to clipboard!');
+    }).catch(() => {
+        showAlert('Failed to copy embed code');
+    });
+}
+
+function deployBot() {
+    showAlert('Deploying bot to production...');
+    setTimeout(() => {
+        showAlert('Bot deployed successfully!');
+    }, 3000);
+}
+
+function pauseBot() {
+    showAlert('Bot paused');
+}
+
+function resetBot() {
+    showConfirmDialog('Are you sure you want to reset this bot configuration?', () => {
+        showAlert('Bot configuration reset');
+    });
+}
+
+// Testing Functions
+let testMessageCount = 0;
+let testStartTime = null;
+let testIsRecording = false;
+let testRecorder = null;
+
+function loadQuickTestPrompts() {
+    const bot = bots[currentBot];
+    const quickPrompts = document.getElementById('quickTestPrompts');
+    if (!quickPrompts) return;
+    quickPrompts.innerHTML = '';
+    
+    bot.prompts.forEach(prompt => {
+        const button = document.createElement('button');
+        button.className = 'w-full text-left px-3 py-2 text-sm bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg';
+        button.textContent = prompt;
+        button.onclick = () => sendQuickTestMessage(prompt);
+        quickPrompts.appendChild(button);
+    });
+}
+
+function sendQuickTestMessage(message) {
+    document.getElementById('testMessage').value = message;
+    sendTestMessage();
+}
+
+function sendTestMessage() {
+    const messageText = document.getElementById('testMessage').value.trim();
+    if (!messageText) return;
+    
+    addTestMessage(messageText, 'user');
+    document.getElementById('testMessage').value = '';
+    
+    testStartTime = Date.now();
+    testMessageCount++;
+    document.getElementById('messageCount').textContent = testMessageCount;
+    
+    setTimeout(() => {
+        const responseTime = Date.now() - testStartTime;
+        document.getElementById('responseTime').textContent = responseTime + 'ms';
+        
+        const botResponse = generateTestBotResponse(messageText);
+        addTestMessage(botResponse, 'bot');
+    }, Math.random() * 2000 + 500);
+}
+
+function generateTestBotResponse(userMessage) {
+    const bot = bots[currentBot];
+    
+    if (bot.name.includes('Social Media')) {
+        return "I'd be happy to help you create engaging social media content! Can you tell me more about your target audience and the type of content you're planning?";
+    } else if (bot.name.includes('Deck')) {
+        return "Let's create a compelling pitch deck! What's your business or project about? I'll help you structure a presentation that clearly communicates your value proposition.";
+    } else if (bot.name.includes('Brand Story')) {
+        return "Great! I'll help you craft a powerful brand story. Which of the 12 story frameworks would you like to explore? We could start with the Hero's Journey or the Origin Story framework.";
+    } else if (bot.name.includes('Contract')) {
+        return "I'm here to help simplify contract language and ensure fair agreements. Do you have a specific contract you'd like me to review, or are we creating something new?";
+    } else if (bot.name.includes('Prospecting')) {
+        return "Perfect! I'll help you identify ideal prospects and craft effective outreach. What industry are you targeting, and what type of partnership or sponsorship are you seeking?";
+    }
+    
+    return "Thank you for your message! I'm here to help. Can you provide more details about what you'd like to accomplish?";
+}
+
+function addTestMessage(message, sender) {
+    const chatMessages = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'flex items-start space-x-3';
+    
+    if (sender === 'user') {
+        messageDiv.innerHTML = `
+            <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm">👤</div>
+            <div class="bg-blue-100 dark:bg-blue-900 p-3 rounded-lg max-w-xs">
+                <p class="text-sm">${message}</p>
+            </div>
+        `;
+    } else {
+        messageDiv.innerHTML = `
+            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-sm">🤖</div>
+            <div class="bg-gray-100 dark:bg-gray-700 p-3 rounded-lg max-w-xs">
+                <p class="text-sm">${message}</p>
+            </div>
+        `;
+    }
+    
+    chatMessages.appendChild(messageDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function handleTestEnter(event) {
+    if (event.key === 'Enter') {
+        sendTestMessage();
+    }
+}
+
+function uploadTestFile() {
+    document.getElementById('testFileUpload').click();
+}
+
+function recordTestVoice() {
+    if (!testIsRecording) {
+        navigator.mediaDevices.getUserMedia({ audio: true })
+            .then(stream => {
+                testRecorder = new MediaRecorder(stream);
+                testRecorder.start();
+                testIsRecording = true;
+                
+                document.getElementById('voiceTestBtn').textContent = '🔴 Stop';
+                document.getElementById('voiceTestBtn').classList.add('recording');
+                
+                testRecorder.ondataavailable = event => {
+                    if (event.data.size > 0) {
+                        addTestMessage('🎤 Voice message recorded', 'user');
+                        setTimeout(() => {
+                            addTestMessage('I heard your voice message! Voice input is working correctly.', 'bot');
+                        }, 1000);
+                    }
+                };
+            })
+            .catch(() => {
+                showAlert('Microphone access denied');
+            });
+    } else {
+        testRecorder.stop();
+        testRecorder.stream.getTracks().forEach(track => track.stop());
+        testIsRecording = false;
+        
+        document.getElementById('voiceTestBtn').textContent = '🎤 Voice';
+        document.getElementById('voiceTestBtn').classList.remove('recording');
+    }
+}
+
+function clearTestChat() {
+    document.getElementById('chatMessages').innerHTML = `
+        <div class="flex items-start space-x-3">
+            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-sm">🤖</div>
+            <div class="bg-gray-100 dark:bg-gray-700 p-3 rounded-lg max-w-xs">
+                <p class="text-sm">Hello! I'm ready to help. How can I assist you today?</p>
+            </div>
+        </div>
+    `;
+    testMessageCount = 0;
+    document.getElementById('messageCount').textContent = '0';
+    document.getElementById('responseTime').textContent = '--';
+}
+
+function exportTestData() {
+    const testData = {
+        bot: bots[currentBot].name,
+        messages: testMessageCount,
+        timestamp: new Date().toISOString()
+    };
+    
+    const dataStr = JSON.stringify(testData, null, 2);
+    const dataBlob = new Blob([dataStr], {type: 'application/json'});
+    const url = URL.createObjectURL(dataBlob);
+    
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `test-data-${bots[currentBot].name.replace(/\s+/g, '-').toLowerCase()}.json`;
+    link.click();
+    
+    URL.revokeObjectURL(url);
+    showAlert('Test data exported successfully');
+}
+
+// Custom modal functions
+function showConfirmDialog(message, onConfirm) {
+    const modal = document.createElement('div');
+    modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+    modal.innerHTML = `
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+            <p class="text-gray-700 dark:text-gray-300 mb-4">${message}</p>
+            <div class="flex justify-end space-x-3">
+                <button class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded" onclick="this.closest('.fixed').remove()">Cancel</button>
+                <button class="px-4 py-2 bg-red-500 text-white hover:bg-red-600 rounded" onclick="this.closest('.fixed').remove(); onConfirm()">Confirm</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+}
+
+// File upload for testing
+document.addEventListener('DOMContentLoaded', function() {
+    const testFileUpload = document.getElementById('testFileUpload');
+    if (testFileUpload) {
+        testFileUpload.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                addTestMessage('📎 Uploaded: ' + file.name, 'user');
+                setTimeout(() => {
+                    addTestMessage('I received your file "' + file.name + '". File upload is working correctly!', 'bot');
+                }, 1000);
+            }
+        });
+    }
+});
+
+// Utility functions
+function showAlert(message) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = 'fixed top-4 right-4 bg-primary text-white px-6 py-3 rounded-lg shadow-lg z-50';
+    alertDiv.textContent = message;
+    document.body.appendChild(alertDiv);
+    
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 3000);
+}
+
+// Close dropdowns when clicking outside
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('#botsMenu') && !e.target.closest('[onclick="toggleBotsMenu()"]')) {
+        document.getElementById('botsMenu').classList.add('hidden');
+    }
+});
+</script>
+
+</body>
+</html>
